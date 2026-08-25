@@ -412,10 +412,6 @@ class Actions {
         grid.desktop.scrollToColumn(rightColumn, false);
     };
 
-    public readonly screenSwitch = (cm: ClientManager, dm: DesktopManager) => {
-        dm.selectScreen(Workspace.activeScreen);
-    };
-
     public readonly focus = (columnIndex: number, cm: ClientManager, dm: DesktopManager) => {
         const desktop = dm.getCurrentDesktop();
         if (desktop === undefined) {
@@ -455,7 +451,7 @@ class Actions {
         if (kwinDesktop === undefined) {
             return;
         }
-        const newDesktop = dm.getDesktopInCurrentActivity(kwinDesktop);
+        const newDesktop = dm.getDesktopInCurrentActivity(kwinDesktop, oldGrid.desktop.getScreen());
         if (newDesktop === undefined) {
             return;
         }
@@ -492,7 +488,7 @@ class Actions {
         if (kwinDesktop === undefined) {
             return;
         }
-        const newDesktop = dm.getDesktopInCurrentActivity(kwinDesktop);
+        const newDesktop = dm.getDesktopInCurrentActivity(kwinDesktop, oldGrid.desktop.getScreen());
         if (newDesktop === undefined) {
             return;
         }

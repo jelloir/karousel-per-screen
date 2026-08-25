@@ -32,9 +32,11 @@ namespace ClientState {
             const kwinClient = client.kwinClient;
             const manager = new SignalManager();
 
+            // A desktop or activity change keeps the window on its grid's screen. KWin's `output`
+            // can name the neighbouring screen for a column hanging past the edge.
             manager.connect(kwinClient.desktopsChanged, () => {
                 world.do((clientManager, desktopManager) => {
-                    const desktop = desktopManager.getDesktopForClient(kwinClient);
+                    const desktop = desktopManager.getDesktopForClient(kwinClient, window.column.grid.desktop.getScreen());
                     if (desktop === undefined) {
                         // windows on multiple desktops are not supported
                         clientManager.floatClient(client);
@@ -46,7 +48,7 @@ namespace ClientState {
 
             manager.connect(kwinClient.activitiesChanged, () => {
                 world.do((clientManager, desktopManager) => {
-                    const desktop = desktopManager.getDesktopForClient(kwinClient);
+                    const desktop = desktopManager.getDesktopForClient(kwinClient, window.column.grid.desktop.getScreen());
                     if (desktop === undefined) {
                         // windows on multiple activities are not supported
                         clientManager.floatClient(client);

@@ -143,7 +143,7 @@ class ClientWrapper {
     }
 
     public ensureVisible(screenSize: QmlRect) {
-        if (!Clients.isOnVirtualDesktop(this.kwinClient, Workspace.currentDesktop)) {
+        if (!Clients.isOnVirtualDesktop(this.kwinClient, getShownDesktop(this.kwinClient.output))) {
             return;
         }
         const frame = roundQtRect(this.kwinClient.frameGeometry);

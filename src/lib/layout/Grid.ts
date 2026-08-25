@@ -75,6 +75,11 @@ class Grid {
         return this.columns.getLast();
     }
 
+    // a snapshot, so columns can be moved to another grid while going through it
+    public getColumns() {
+        return Array.from(this.columns.iterator());
+    }
+
     public getColumnAtIndex(i: number) {
         return this.columns.getItemAtIndex(i);
     }

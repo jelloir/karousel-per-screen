@@ -5,6 +5,9 @@ class Column {
     private readonly windows: LinkedList<Window>;
     private stacked: boolean;
     private focusTaker: Window|null;
+    // The screen this column was taken from when that screen was disconnected, so it can go back
+    // once the screen is connected again. Null for a column that is on its own screen.
+    public homeScreenName: string|null = null;
     private static readonly minWidth = 40;
 
     constructor(grid: Grid, leftColumn: Column|null) {

@@ -70,6 +70,7 @@ class World {
             layoutConfig,
             focusPasser,
             new DesktopFilter(config.tiledDesktops),
+            () => this.getFocusedScreen(),
         );
         this.clientManager = new ClientManager(config, this, this.desktopManager, this.pinManager);
         this.addExistingClients();
@@ -89,6 +90,17 @@ class World {
         }
     }
 
+    // The screen of the focused window. A tiled window counts as being on its grid's screen, even
+    // while KWin attributes a column hanging past the edge to the neighbouring screen.
+    private getFocusedScreen() {
+        const kwinClient = Workspace.activeWindow;
+        if (kwinClient === null) {
+            return null;
+        }
+        const window = this.clientManager.findTiledWindow(kwinClient);
+        return window !== null ? window.column.grid.desktop.getScreen() : kwinClient.output;
+    }
+
     private addExistingClients() {
         for (const kwinClient of Workspace.windows) {
             this.clientManager.addClient(kwinClient);
@@ -96,9 +108,9 @@ class World {
     }
 
     private update() {
-        const currentDesktop = this.desktopManager.getCurrentDesktop();
-        if (currentDesktop !== undefined) {
-            currentDesktop.arrange();
+        // every screen has its own grid, so all of them get arranged
+        for (const desktop of this.desktopManager.getCurrentDesktops()) {
+            desktop.arrange();
         }
     }
 

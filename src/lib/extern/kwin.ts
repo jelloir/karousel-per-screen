@@ -12,6 +12,7 @@ interface Workspace {
     readonly currentDesktop: KwinDesktop;
     readonly currentActivity: string;
     readonly activeScreen: Output;
+    readonly screens: Output[];
     readonly windows: KwinClient[];
     readonly cursorPos: Readonly<QmlPoint>;
 
@@ -29,6 +30,9 @@ interface Workspace {
 
     clientArea(option: ClientAreaOption, output: Output, kwinDesktop: KwinDesktop): QmlRect;
     raiseWindow(kwinClient: KwinClient): void;
+    // KWin 6.7+ only: with "Switch desktops independently for each screen", every screen shows a
+    // desktop of its own. Returns null for an output KWin no longer knows.
+    currentDesktopForScreen?(output: Output): KwinDesktop|null;
 }
 
 const enum ClientAreaOption {
@@ -50,7 +54,13 @@ const enum MaximizedMode {
 }
 
 interface Tile { __brand: "Tile" }
-interface Output { __brand: "Output" }
+
+interface Output {
+    __brand: "Output";
+
+    readonly name: string;
+    readonly geometry: QmlRect;
+}
 
 interface KwinClient {
     __brand: "KwinClient";

@@ -11,7 +11,7 @@ class MockKwinClient {
     public resize = false;
     public readonly fullScreenable: boolean = true;
     public readonly maximizable: boolean = true;
-    public readonly output: Output = { __brand: "Output" };
+    private _output: Output = Workspace.activeScreen;
     public resourceClass = "app";
     public readonly dock: boolean = false;
     public readonly normalWindow: boolean = true;
@@ -53,7 +53,8 @@ class MockKwinClient {
     ) {
         this.windowedFrameGeometry = _frameGeometry.clone();
         this.transient = transientFor !== null;
-        this._desktops = [Workspace.currentDesktop];
+        this._output = (Workspace as MockWorkspace).getOutputForGeometry(_frameGeometry) ?? Workspace.activeScreen;
+        this._desktops = [getShownDesktop(this._output)]; // KWin opens a window on the desktop its screen shows
         this.activities = [Workspace.currentActivity];
     }
 
@@ -162,6 +163,11 @@ class MockKwinClient {
         );
     }
 
+    // KWin assigns a window to the screen showing most of it
+    public get output() {
+        return this._output;
+    }
+
     // for assertions
     public getActualFrameGeometry() {
         return this._frameGeometry;
@@ -211,7 +217,7 @@ class MockKwinClient {
     public set desktops(desktops: KwinDesktop[]) {
         this._desktops = desktops;
         this.desktopsChanged.fire();
-        if (Workspace.activeWindow === this && !desktops.includes(Workspace.currentDesktop)) {
+        if (Workspace.activeWindow === this && !desktops.includes(getShownDesktop(this.output))) {
             Workspace.activeWindow = null;
             runMaybe(() => Workspace.activeWindow = null); // fired again for some reason
             if (Workspace.activeWindow === null) {

@@ -23,7 +23,7 @@ namespace Clients {
             kwinClient.minimized = false;
         }
         if (kwinClient.desktops.length !== 1) {
-            kwinClient.desktops = [Workspace.currentDesktop];
+            kwinClient.desktops = [getShownDesktop(kwinClient.output)];
         }
         if (kwinClient.activities.length !== 1) {
             kwinClient.activities = [Workspace.currentActivity];
@@ -31,14 +31,15 @@ namespace Clients {
     }
 
     export function getKwinDesktopApprox(kwinClient: KwinClient) {
+        const shownDesktop = getShownDesktop(kwinClient.output);
         switch (kwinClient.desktops.length) {
         case 0:
-            return Workspace.currentDesktop;
+            return shownDesktop;
         case 1:
             return kwinClient.desktops[0];
         default:
-            if (kwinClient.desktops.includes(Workspace.currentDesktop)) {
-                return Workspace.currentDesktop;
+            if (kwinClient.desktops.includes(shownDesktop)) {
+                return shownDesktop;
             } else {
                 return kwinClient.desktops[0];
             }
