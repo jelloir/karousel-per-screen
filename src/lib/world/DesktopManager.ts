@@ -87,6 +87,12 @@ class DesktopManager {
         return bestScreen;
     }
 
+    // Whether KWin still has `screen`. A screen being disconnected is gone from KWin before
+    // `screensChanged` lets Karousel know.
+    public isScreenConnected(screen: Output) {
+        return Workspace.screens.some(s => s.name === screen.name);
+    }
+
     // The screen the user is working on: the one with the focused window. KWin's `activeScreen`
     // follows the mouse pointer, which may rest on another screen than the window being typed into,
     // and a key binding must act on the grid that window is in. Falls back to the active screen
