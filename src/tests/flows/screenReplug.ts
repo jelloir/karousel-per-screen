@@ -22,6 +22,13 @@ tests.register("A screen that is connected again gets its windows back", 10, () 
     assertOnScreen(clientB, screen1, "window given back to screen 2");
     assertOnScreen(clientC, screen1, "window given back to screen 2");
     Assert.equal(workspaceMock.activeWindow, clientB, { message: "the focused window lost focus on its way back" });
+
+    // the clip2output effect must be told the window belongs to screen 2 again
+    const announcements = clipOwnerLog.filter(entry => entry.startsWith(String(clientB.internalId) + " ->"));
+    Assert.assert(
+        announcements.length >= 1 && announcements[announcements.length - 1].endsWith(" -> " + workspaceMock.screens[1].name),
+        { message: `clip ownership was not given back to screen 2: ${JSON.stringify(clipOwnerLog)}` },
+    );
 });
 
 tests.register("Windows go back to their own screen after several screens come and go", 10, () => {
